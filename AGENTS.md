@@ -1705,3 +1705,7 @@ Lorsqu'un changement du Script crée ou consomme un nouveau menu ou sous-menu US
 ### Documents de campagne
 
 - La fiche prospect ajoute les boutons actifs exposés par `GET /campagnes/:id`. `useLandingPage` confirme le destinataire et envoie l’identifiant et la version du document. L’historique affiche le PDF et la version effectivement envoyés.
+
+### Rappels forcés Vigie — 9 décembre 2026
+
+Une fiche assignée avec `est_rappel_force` ouvre la fiche et affiche le motif de supervision sans lancer le téléphone. Le commercial déclenche l’appel en cliquant sur le numéro, via le parcours manuel existant. Les autres appels automatiques conservent leur comportement.

@@ -152,3 +152,11 @@ test('buildDashboardPendingVenteItems prépare les commandes en attente sans per
   assert.equal(item.dateLabel, '14/09/2026');
   assert.equal(item.url, '/prospect/42?source=manual');
 });
+
+ test('une fiche Vigie arrive sans numéroter, quel que soit le motif ou la campagne', () => {
+  for (const campaign of [7, 11, 19]) {
+    assert.deepEqual(resolveAssignedProspectAction(42, 'auto', null, campaign, true), {
+      url: '/prospect/42', shouldStartCall: false,
+    });
+  }
+});

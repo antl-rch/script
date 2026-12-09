@@ -103,6 +103,7 @@ function useDashboardQueue(): void {
       distribution_mode,
       id_rendez_vous_source,
       id_campagne_assignee,
+      prochainProspect.est_rappel_force === true,
     );
 
     clearProchainProspect();

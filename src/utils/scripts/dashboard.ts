@@ -61,10 +61,11 @@ export function resolveAssignedProspectAction(
   distributionMode: ProspectAssigne['distribution_mode'],
   rendezVousSourceId?: number | null,
   idCampagneAssignee?: number | null,
+  estRappelForce = false,
 ): DashboardAssignedProspectAction {
   return {
     url: buildAssignedProspectUrl(idProspect, rendezVousSourceId),
-    shouldStartCall: distributionMode !== 'rappel' && idCampagneAssignee !== 11,
+    shouldStartCall: !estRappelForce && distributionMode !== 'rappel' && idCampagneAssignee !== 11,
   };
 }
 
