@@ -1709,3 +1709,7 @@ Lorsqu'un changement du Script crée ou consomme un nouveau menu ou sous-menu US
 ### Rappels forcés Vigie — 9 décembre 2026
 
 Une fiche assignée avec `est_rappel_force` ouvre la fiche et affiche le motif de supervision sans lancer le téléphone. Le commercial déclenche l’appel en cliquant sur le numéro, via le parcours manuel existant. Les autres appels automatiques conservent leur comportement.
+
+### Boutons d’appel des fiches Vigie — 9 décembre 2026
+
+La navigation des fiches forcées doit utiliser `?source=manual`, contexte partagé avec la recherche manuelle qui affiche les boutons d’appel. Conserver `shouldStartCall=false`. Le test navigateur `e2e/vigie-forced-call-buttons.spec.ts` vérifie les boutons des deux numéros, l’absence d’appel initial et le déclenchement uniquement au clic.
