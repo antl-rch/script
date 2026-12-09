@@ -64,7 +64,7 @@ export function resolveAssignedProspectAction(
   estRappelForce = false,
 ): DashboardAssignedProspectAction {
   return {
-    url: buildAssignedProspectUrl(idProspect, rendezVousSourceId),
+    url: estRappelForce ? `/prospect/${idProspect}?source=manual` : buildAssignedProspectUrl(idProspect, rendezVousSourceId),
     shouldStartCall: !estRappelForce && distributionMode !== 'rappel' && idCampagneAssignee !== 11,
   };
 }
