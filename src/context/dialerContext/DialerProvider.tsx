@@ -1560,7 +1560,7 @@ export const DialerProvider = ({ children }: DialerProviderProps) => {
         } catch (err) {
           console.warn('[DIALER] Erreur lors de la récupération du prospect ou file vide', err);
           if (options?.showEmptyToast) {
-            showToast('error', 'Plus de prospect disponible', 5000);
+            showToast('warning', getErrorMessage(err), 6000);
           }
           return false;
         }
@@ -1594,20 +1594,19 @@ export const DialerProvider = ({ children }: DialerProviderProps) => {
       return;
     }
 
-    setStatut(nouveauStatut);
-    setRaisonPause(raison ?? null);
-    setDepuisLe(new Date());
-    setProchainProspect(null);
-
     setIsLoading(true);
     try {
-      await dialerService.changerStatut(nouveauStatut, raison);
+      const result = await dialerService.changerStatut(nouveauStatut, raison);
+      setStatut(result.statut);
+      setRaisonPause(result.raison_pause ?? null);
+      setDepuisLe(result.debut_statut ? new Date(result.debut_statut) : new Date());
+      setProchainProspect(null);
 
-      if (nouveauStatut === 'disponible') {
-        await requestNextProspect({ showEmptyToast: false });
+      if (result.statut === 'disponible') {
+        await requestNextProspect({ showEmptyToast: true });
       }
     } catch (error) {
-      console.warn('[Dialer] Échec synchro backend, statut local appliqué', error);
+      showToast('error', getErrorMessage(error), 6000);
     } finally {
       setIsLoading(false);
     }
