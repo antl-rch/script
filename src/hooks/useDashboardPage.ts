@@ -10,6 +10,7 @@ import { useCampaign } from './useCampaign.ts';
 import { useDashboardData } from './useDashboardData.ts';
 import { useDialer } from './useDialer.ts';
 import { useNavigation } from './useNavigation.ts';
+import { useAudioCheck } from './useAudioCheck.ts';
 import { useToast } from './useToast.ts';
 
 const QUEUE_POLL_INTERVAL = 15_000;
@@ -139,6 +140,7 @@ export function useDashboardPage() {
   useDashboardQueue();
 
   const { navigateTo } = useNavigation();
+  const audioCheck = useAudioCheck();
   const { currentCampagneId } = useDialer();
   const { currentCampaign } = useCampaign();
   const { showToast } = useToast();
@@ -196,7 +198,7 @@ export function useDashboardPage() {
 
   const openTestProspect = useCallback(async (): Promise<void> => {
     if (!currentCampagneId) {
-      showToast('warning', 'Chargement de votre campagne en cours. Reessayez dans un instant.');
+      showToast('warning', 'Une campagne active est requise pour ouvrir la fiche de formation.');
       return;
     }
 
@@ -235,6 +237,7 @@ export function useDashboardPage() {
     openRendezVous,
     openPendingVente,
     openTestProspect,
+    ...audioCheck,
     nextRendezVousRef,
     isOpeningTestProspect,
     isTestProspectDisabled: !currentCampagneId || isOpeningTestProspect,
@@ -242,6 +245,6 @@ export function useDashboardPage() {
       ? 'Ouvrir la fiche de formation dans votre campagne active'
       : isOpeningTestProspect
         ? 'Ouverture sécurisée de l’environnement de test'
-        : 'Chargement de la campagne active',
+        : 'Une campagne active est requise pour la formation',
   };
 }

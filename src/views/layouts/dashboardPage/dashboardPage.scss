@@ -675,7 +675,19 @@
   }
 }
 
-// Bouton Utilisateur TEST
+// Contrôles de préparation à l’appel
+.dashboard__first-call {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vars.$spacing-sm;
+  align-items: center;
+  margin-top: vars.$spacing-lg;
+}
+
+.dashboard__first-call p {
+  flex-basis: 100%;
+  margin: 0;
+}
 
 .dashboard__test-btn {
   align-self: flex-start;
@@ -688,11 +700,15 @@
   font-weight: vars.$fontWeight-medium;
   cursor: pointer;
   transition: all vars.$transition-fast;
-  margin-top: vars.$spacing-lg;
   box-shadow: vars.$shadow-sm;
 }
 
-.dashboard__test-btn:hover {
+.dashboard__test-btn:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.dashboard__test-btn:hover:not(:disabled) {
   background: color.adjust(vars.$colorWarning, $lightness: 5%);
   transform: translateY(-1px);
   box-shadow: vars.$shadow-md;

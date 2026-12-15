@@ -132,6 +132,11 @@ async function openProspectFromManualSearch(page: Page, phone: string): Promise<
   await page.getByRole('button', { name: 'Rechercher' }).click();
 }
 
+test.use({
+  launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] },
+  permissions: ['microphone'],
+});
+
 test('le script se recale proprement sur la campagne runtime apres reconnexion et ne conserve pas le contexte precedent', async ({ page, context }) => {
   const employe: EmployeFixture = {
     id_employe: 12,
@@ -445,6 +450,9 @@ test('le script se recale proprement sur la campagne runtime apres reconnexion e
   await expectCampaignLogo(page, 'Les Cigales', 'les-cigales.png');
   await expect.poll(() => scenarioState.statsCampaigns.includes(7)).toBe(true);
   await expect.poll(() => scenarioState.rendezVousTodayCampaigns.includes(7)).toBe(true);
+  await page.getByRole('button', { name: 'Tester le micro et le casque' }).click();
+  await expect(page.getByText('Micro accessible. Si vous avez entendu le son, votre sortie audio fonctionne.')).toBeVisible();
+
 
   await openProspectFromManualSearch(page, '0102030405');
   await expect(page).toHaveURL(/\/prospect\/101\?source=manual$/);

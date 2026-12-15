@@ -25,6 +25,9 @@ export default function DashboardPage() {
     openRendezVous,
     openPendingVente,
     openTestProspect,
+    testAudio,
+    isTestingAudio,
+    audioCheckResult,
     nextRendezVousRef,
     isOpeningTestProspect,
     isTestProspectDisabled,
@@ -238,15 +241,21 @@ export default function DashboardPage() {
         )}
       </section>
 
-      {/* Bouton Utilisateur TEST en bas à gauche */}
-      <button
-        className="dashboard__test-btn"
-        onClick={openTestProspect}
-        disabled={isTestProspectDisabled}
-        title={testProspectTitle}
-      >
-        {isOpeningTestProspect ? 'Ouverture...' : 'Utilisateur TEST'}
-      </button>
+      <section className="dashboard__first-call" aria-label="Préparer le premier appel">
+        <button type="button" className="dashboard__test-btn" onClick={() => void testAudio()} disabled={isTestingAudio}>
+          {isTestingAudio ? 'Test audio…' : 'Tester le micro et le casque'}
+        </button>
+        <button
+          type="button"
+          className="dashboard__test-btn"
+          onClick={openTestProspect}
+          disabled={isTestProspectDisabled}
+          title={testProspectTitle}
+        >
+          {isOpeningTestProspect ? 'Ouverture…' : 'Utilisateur TEST'}
+        </button>
+        {audioCheckResult && <p role="status">{audioCheckResult}</p>}
+      </section>
 
       <CalendarModal
         isOpen={isCalendarModalOpen}

@@ -33,3 +33,5 @@ export type { UseAddressAutocompleteOptions, UseAddressAutocompleteReturn } from
 export * from './useQuiEstCe.ts';
 
 export { useScriptSupport } from './useScriptSupport.ts';
+
+export { useAudioCheck } from './useAudioCheck.ts';
