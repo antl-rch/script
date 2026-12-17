@@ -20,6 +20,7 @@ export const UserProvider = ({ children }: UserProviderProps) => {
   const isAuthenticated = user !== null;
 
   useEffect(() => {
+    let active = true;
     const initializeAuth = async () => {
       try {
         setIsLoading(true);
@@ -29,8 +30,9 @@ export const UserProvider = ({ children }: UserProviderProps) => {
         if (storedUser || hasSessionMarker) {
           try {
             const userModel = await userService.getCurrentUser();
-            setUser(userModel.toJSON());
+            if (active) setUser(userModel.toJSON());
           } catch (error) {
+            if (!active) return;
             console.error('[AUTH] Failed to validate user session:', error);
             setUser(null);
             userService.clearSession();
@@ -42,11 +44,12 @@ export const UserProvider = ({ children }: UserProviderProps) => {
         console.error('[AUTH] Error initializing auth:', error);
         setUser(null);
       } finally {
-        setIsLoading(false);
+        if (active) setIsLoading(false);
       }
     };
 
     initializeAuth();
+    return () => { active = false; };
   }, []);
 
   const login = useCallback(async (credentials: LoginCredentials): Promise<void> => {

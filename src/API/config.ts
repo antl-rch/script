@@ -70,16 +70,16 @@ class ApiClient {
           _retry?: boolean;
         };
 
-        const authEndpoints = ['/auth/login', '/auth/refresh', '/auth/logout'];
-        const isAuthEndpoint = authEndpoints.some(endpoint =>
+        const refreshExcludedEndpoints = ['/auth/login', '/auth/refresh', '/csrf-token'];
+        const skipRefresh = refreshExcludedEndpoints.some(endpoint =>
           originalRequest?.url?.includes(endpoint)
         );
 
         if (
           error.response?.status === 401 &&
-          !originalRequest._retry &&
           originalRequest &&
-          !isAuthEndpoint
+          !originalRequest._retry &&
+          !skipRefresh
         ) {
           originalRequest._retry = true;
 
@@ -89,8 +89,11 @@ class ApiClient {
             return this.axiosInstance(originalRequest);
           } catch (refreshError) {
             this.clearSession();
-            rememberCurrentAuthReturnPath();
-            window.location.assign("/login");
+            // Le contexte utilisateur gère les échecs du bootstrap et de la déconnexion.
+            if (!['/auth/me', '/auth/logout'].includes(originalRequest.url ?? '')) {
+              rememberCurrentAuthReturnPath();
+              window.location.assign("/login");
+            }
             return Promise.reject(refreshError);
           }
         }
@@ -112,6 +115,7 @@ class ApiClient {
     this.refreshTokenPromise = (async () => {
       try {
         // Le refresh token httpOnly est envoyé automatiquement via withCredentials
+        csrfService.clearToken();
         const csrfHeaders = await csrfService.getHeaders();
         await axios.post(
           `${getApiBaseUrl()}/auth/refresh`,

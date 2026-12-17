@@ -116,7 +116,7 @@ async function bootstrapLocalSession(page: Page): Promise<void> {
 
 async function login(page: Page, identifiant: string, password: string): Promise<void> {
   await page.getByLabel('Identifiant').fill(identifiant);
-  await page.getByLabel('Mot de passe').fill(password);
+  await page.locator('#password').fill(password);
   await page.getByRole('button', { name: 'Se connecter' }).click();
 }
 

@@ -40,6 +40,7 @@ export interface Employe {
 export interface LoginCredentials {
   identifiant: string;
   password: string;
+  rememberMe?: boolean;
 }
 
 export interface LoginResponse {

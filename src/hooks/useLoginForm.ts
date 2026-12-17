@@ -27,6 +27,7 @@ export function useLoginForm() {
   const { login, isLoading, error, clearError, isAuthenticated } = useUser();
 
   const [formData, setFormData] = useState({ identifiant: '', password: '' });
+  const [rememberMe, setRememberMe] = useState(false);
   const [formErrors, setFormErrors] = useState({ identifiant: '', password: '' });
   const [attemptCount, setAttemptCount] = useState(0);
   const [isBlocked, setIsBlocked] = useState(false);
@@ -52,7 +53,7 @@ export function useLoginForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isBlocked) return;
+    if (isLoading || isBlocked) return;
 
     const identifiantError = validateIdentifiant(formData.identifiant);
     const passwordError = validatePassword(formData.password);
@@ -66,6 +67,7 @@ export function useLoginForm() {
       await login({
         identifiant: formData.identifiant.toLowerCase(),
         password: formData.password,
+        rememberMe,
       });
     } catch (err) {
       const newCount = attemptCount + 1;
@@ -89,6 +91,8 @@ export function useLoginForm() {
     isLoading,
     error,
     clearError,
+    rememberMe,
+    setRememberMe,
     handleChange,
     handleSubmit,
     MAX_ATTEMPTS,
