@@ -42,6 +42,18 @@
 .input-wrapper .input::placeholder {
   color: #9ca3af;
 }
+.input-wrapper .input-with-adornment {
+  position: relative;
+}
+.input-wrapper .input-with-adornment .input {
+  padding-inline-end: 3rem;
+}
+.input-wrapper .input-end-adornment {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: flex;
+}
 .input-wrapper .input-error-message {
   font-size: 0.875rem;
   color: #ef4444;

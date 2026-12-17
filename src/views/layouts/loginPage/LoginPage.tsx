@@ -1,12 +1,16 @@
 import './loginPage.scss';
+import { useState } from 'react';
+import { FiEye, FiEyeOff } from 'react-icons/fi';
 import antlLogo from '../../../assets/antlLogo.png';
 import { useLoginForm } from '../../../hooks/index.ts';
 import { Button, ErrorMessage, Input } from '../../components/index.ts';
 
 export default function LoginPage() {
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const {
     formData, formErrors, attemptCount, isBlocked,
     isLoading, error, clearError,
+    rememberMe, setRememberMe,
     handleChange, handleSubmit, MAX_ATTEMPTS,
   } = useLoginForm();
 
@@ -50,7 +54,7 @@ export default function LoginPage() {
           <Input
             id="password"
             name="password"
-            type="password"
+            type={passwordVisible ? 'text' : 'password'}
             label="Mot de passe"
             placeholder="••••••••"
             value={formData.password}
@@ -59,7 +63,28 @@ export default function LoginPage() {
             required
             disabled={isLoading || isBlocked}
             autoComplete="current-password"
+            endAdornment={
+              <button
+                className="login-password-toggle"
+                type="button"
+                aria-label={passwordVisible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                aria-controls="password"
+                onClick={() => setPasswordVisible((visible) => !visible)}
+              >
+                {passwordVisible ? <FiEyeOff aria-hidden="true" /> : <FiEye aria-hidden="true" />}
+              </button>
+            }
           />
+
+          <label className="login-remember-me">
+            <input
+              type="checkbox"
+              checked={rememberMe}
+              disabled={isLoading || isBlocked}
+              onChange={(event) => setRememberMe(event.target.checked)}
+            />
+            Rester connecté
+          </label>
 
           <Button
             type="submit"
