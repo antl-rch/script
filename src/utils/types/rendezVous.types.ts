@@ -3,7 +3,8 @@ export type RendezVousStatut = 'planifie' | 'effectue' | 'annule' | 'reporte' | 
 export interface RendezVous {
   id_rendez_vous: number;
   id_agent: number;
-  id_prospect: number;
+  id_dirigeant?: number | null;
+  id_prospect: number | null;
   id_campagne: number;
   date_rdv: string;
   heure_rdv: string;

@@ -29,7 +29,9 @@ export type TelephonyCallState = 'ringing' | 'answered' | 'ended' | 'failed';
 
 export interface Appel {
   id_appel: number;
-  id_prospect: number;
+  id_prospect: number | null;
+  id_dirigeant?: number | null;
+  id_prospection_dirigeant?: number | null;
   id_agent: number;
   id_campagne: number;
   id_rendez_vous_source?: number | null;
@@ -61,7 +63,8 @@ export interface Appel {
 }
 
 export interface CreateAppelData {
-  id_prospect: number;
+  id_prospect?: number;
+  id_prospection_dirigeant?: number;
   id_campagne: number;
   statut_appel?: StatutAppel;
   notes?: string;
@@ -74,6 +77,7 @@ export interface CreateAppelData {
 }
 
 export interface TerminerAppelData {
+  rendez_vous?: { date_rdv:string; heure_rdv:string };
   statut_appel: StatutAppel;
   notes?: string;
   abouti?: boolean;

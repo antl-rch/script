@@ -1,5 +1,5 @@
 import { createContext } from 'react';
-import type { StatutDialer, RaisonPause, Prospect, ProspectAssigne, OrigineAppel, TelephonyProvider } from '../../utils/types';
+import type { StatutDialer, RaisonPause, FicheAssignee, OrigineAppel, TelephonyProvider } from '../../utils/types';
 
 export interface IncomingCall {
   from: string;
@@ -18,7 +18,7 @@ export interface DialerContextType {
   callDuration: number;
   callDurationFormatted: string;
   incomingCall: IncomingCall | null;
-  prochainProspect: (Prospect & ProspectAssigne) | null;
+  prochainProspect: (FicheAssignee) | null;
   currentCampagneId: number | null;
   currentAppelId: number | null;
   currentAppelProspectId: number | null;
@@ -28,7 +28,7 @@ export interface DialerContextType {
   lastSentDigits: string;
   remoteAudioRef: React.RefObject<HTMLAudioElement | null>;
   changerStatut: (statut: StatutDialer, raison?: RaisonPause) => Promise<void>;
-  requestNextProspect: (options?: { showEmptyToast?: boolean }) => Promise<boolean>;
+  requestNextProspect: (options?: { showEmptyToast?: boolean; reminder?: number; resume?: boolean }) => Promise<boolean>;
   clearProchainProspect: () => void;
   call: (phoneNumber: string, campagneId?: number, prospectId?: number) => Promise<void>;
   sendDigits: (digits: string) => boolean;

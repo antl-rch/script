@@ -35,6 +35,7 @@ export interface DashboardPendingVenteItem {
 }
 
 export function buildDashboardRappelUrl(rendezVous: RendezVous): string | null {
+  if (rendezVous.id_dirigeant) return `/?rappelDirigeant=${rendezVous.id_rendez_vous}`;
   if (!rendezVous.prospect?.id_prospect) return null;
   return `/prospect/${rendezVous.prospect.id_prospect}?source=rappel&rdvId=${rendezVous.id_rendez_vous}`;
 }
@@ -88,6 +89,7 @@ function getNextRendezVousId(rendezVous: RendezVous[], now: Date): number | null
 }
 
 function getProspectLabel(rendezVous: RendezVous): string {
+  if (rendezVous.id_dirigeant) return rendezVous.interlocuteur_nom || `Dirigeant #${rendezVous.id_dirigeant}`;
   if (!rendezVous.prospect) return 'Prospect inconnu';
   return formatProspectName({
     nom: rendezVous.prospect.nom,

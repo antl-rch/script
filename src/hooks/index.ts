@@ -35,3 +35,4 @@ export * from './useQuiEstCe.ts';
 export { useScriptSupport } from './useScriptSupport.ts';
 
 export { useAudioCheck } from './useAudioCheck.ts';
+export {useDirigeantCall} from './useDirigeantCall';

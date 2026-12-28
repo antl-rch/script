@@ -27,11 +27,7 @@ export type CallClassification =
   | 'unknown_a_traiter';
 
 export type RaisonPause =
-  | 'technique'
-  | 'repas'
-  | 'personnelle'
-  | 'legale'
-  | 'brief';
+  'technique' | 'repas' | 'personnelle' | 'legale' | 'brief';
 
 export interface StatutDialerPayload {
   statut: StatutDialer;
@@ -66,5 +62,47 @@ export interface ProspectAssigne {
   id_rendez_vous_source?: number | null;
   est_rappel_force?: boolean;
   motif_rappel_force?: string | null;
-  dialer_blocked_reason?: 'numero_monaco_non_appelable' | 'numero_mobile_non_autorise' | 'numero_non_appelable';
+  dialer_blocked_reason?:
+    | 'numero_monaco_non_appelable'
+    | 'numero_mobile_non_autorise'
+    | 'numero_non_appelable';
 }
+
+export interface DirigeantAssigne extends ProspectAssigne {
+  source_prospection: 'dirigeant';
+  nom_campagne: string;
+  type_campagne: string;
+  id_campagne_assignee: number;
+  id_prospect?: never;
+  id_dirigeant: number;
+  id_prospection_dirigeant: number;
+  id_appel_a_qualifier?: number;
+  lecture_seule?: boolean | null;
+  nom_complet: string;
+  telephone: string;
+  source_telephone: 'mobile_direct' | 'standard';
+  priorite_source: string | null;
+  id_lien: number;
+  notes: string | null;
+  ca_cumule_entreprises: string | null;
+  entreprises: Array<{
+    id_lien: number;
+    raison_sociale: string | null;
+    active: boolean;
+    siren: string;
+    ca_dernier: string | null;
+    code_postal_siege: string | null;
+    ville_siege: string | null;
+    libelle_naf: string | null;
+    effectif_libelle: string | null;
+  }>;
+  historique: Array<{
+    statut_appel: string;
+    notes: string | null;
+    date_heure_appel: string;
+  }>;
+}
+export type FicheAssignee =
+  | DirigeantAssigne
+  | (import('./prospect.types').Prospect &
+      ProspectAssigne & { source_prospection?: 'prospect' });
