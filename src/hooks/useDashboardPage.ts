@@ -77,7 +77,8 @@ function useNetworkQualityWarning(): void {
 }
 
 function useDashboardQueue(): void {
-  const { navigateTo } = useNavigation();
+  const { navigateTo, searchParams } = useNavigation();
+  const target = searchParams?.get('rappelDirigeant');
   const { showToast } = useToast();
   const {
     statut,
@@ -89,7 +90,7 @@ function useDashboardQueue(): void {
   } = useDialer();
 
   useEffect(() => {
-    if (!prochainProspect) return;
+    if (!prochainProspect || prochainProspect.source_prospection === 'dirigeant') return;
 
     const {
       id_prospect,
@@ -121,7 +122,19 @@ function useDashboardQueue(): void {
   }, [call, clearProchainProspect, navigateTo, prochainProspect, showToast]);
 
   useEffect(() => {
-    if (statut !== 'disponible' || prochainProspect || isLoading) return;
+    if (prochainProspect || isLoading || statut === 'hors_ligne') return;
+    if (target) {
+      const reminder = Number(target);
+      if (Number.isSafeInteger(reminder) && reminder !== 0) {
+        void requestNextProspect({ reminder, showEmptyToast: true });
+      }
+      navigateTo('/', { replace: true });
+      return;
+    }
+    if (statut !== 'disponible') {
+      if (statut === 'pause_apres_appel') void requestNextProspect({resume:true});
+      return;
+    }
 
     void requestNextProspect({ showEmptyToast: false }).catch(() => {});
     const intervalId = window.setInterval(() => {
@@ -131,7 +144,7 @@ function useDashboardQueue(): void {
     return () => {
       window.clearInterval(intervalId);
     };
-  }, [isLoading, prochainProspect, requestNextProspect, statut]);
+  }, [isLoading, prochainProspect, requestNextProspect, statut, target, navigateTo]);
 }
 
 export function useDashboardPage() {
@@ -141,7 +154,7 @@ export function useDashboardPage() {
 
   const { navigateTo } = useNavigation();
   const audioCheck = useAudioCheck();
-  const { currentCampagneId } = useDialer();
+  const { currentCampagneId, prochainProspect } = useDialer();
   const { currentCampaign } = useCampaign();
   const { showToast } = useToast();
   const [isCalendarModalOpen, setIsCalendarModalOpen] = useState(false);
@@ -217,6 +230,7 @@ export function useDashboardPage() {
   }, [currentCampagneId, showToast]);
 
   return {
+    prochainProspect,
     searchQuery,
     setSearchQuery,
     isSearching,

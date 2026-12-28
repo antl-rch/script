@@ -20,7 +20,7 @@ export function toCalendarEvent(rdv: RendezVous, eventType: CalendarEventType): 
   const prospectName = rdv.prospect ? formatProspectName({
     nom: rdv.prospect.nom,
     prenom: rdv.prospect.prenom,
-  }) : 'Prospect';
+  }) : rdv.interlocuteur_nom || (rdv.id_dirigeant ? 'Dirigeant' : 'Prospect');
 
   const title = eventType === 'other-agent-prospect'
     ? `Autre agent — ${prospectName}${rdv.motif ? ` (${rdv.motif})` : ''}`

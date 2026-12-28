@@ -1,6 +1,6 @@
 import { apiCalls } from '../APICalls';
 import { throwIfApiError } from '../apiHelpers';
-import type { StatutDialer, RaisonPause, StatutDialerResponse, Prospect, ProspectAssigne, AgentRuntimeCampaign } from '../../utils/types';
+import type { StatutDialer, RaisonPause, StatutDialerResponse, FicheAssignee, AgentRuntimeCampaign } from '../../utils/types';
 
 export class DialerService {
   private static instance: DialerService;
@@ -30,12 +30,11 @@ export class DialerService {
     return result;
   }
 
-  public async getNextProspect(): Promise<Prospect & ProspectAssigne> {
+  public async getNextProspect(reminder?: number, resume = false): Promise<FicheAssignee> {
     console.groupCollapsed('📥 [API] Demande prospect');
-    const response = await apiCalls.get<Prospect & ProspectAssigne>('/agents/me/next-prospect');
+    const query = resume ? '?reprise=1' : reminder ? `?rappel=${reminder}` : '';
+    const response = await apiCalls.get<FicheAssignee>(`/agents/me/next-prospect${query}`);
     const prospect = throwIfApiError(response, 'Aucun prospect disponible');
-    console.log(`✅ ${prospect.id_prospect} - ${prospect.nom} ${prospect.prenom}`);
-    console.log(`📱 ${prospect.telephone}`);
     console.groupEnd();
     return prospect;
   }

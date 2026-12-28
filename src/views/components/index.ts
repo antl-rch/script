@@ -40,3 +40,4 @@ export { ServiceWorkerUpdateNotifier } from './serviceWorkerUpdateNotifier/index
 export { PrimeGauge } from './primeGauge/index.ts';
 export { Toast, ToastContainer } from './toast/index.ts';
 export { TypeFicheBadge } from './typeFicheBadge/index.ts';
+export {DirigeantCall} from './dirigeantCall/index.ts';

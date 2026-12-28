@@ -1,11 +1,12 @@
 import './dashboardPage.scss';
 import { useDashboardPage } from '../../../hooks/index.ts';
-import { CalendarModal, PrimeGauge } from '../../components/index.ts';
+import { CalendarModal, PrimeGauge, DirigeantCall } from '../../components/index.ts';
 
 import { formatCurrency, formatEur } from '../../../utils/scripts/index.ts';
 
 export default function DashboardPage() {
   const {
+    prochainProspect,
     searchQuery,
     setSearchQuery,
     isSearching,
@@ -33,6 +34,9 @@ export default function DashboardPage() {
     isTestProspectDisabled,
     testProspectTitle,
   } = useDashboardPage();
+  if (prochainProspect?.source_prospection === 'dirigeant') {
+    return <DirigeantCall key={prochainProspect.id_prospection_dirigeant} fiche={prochainProspect} />;
+  }
 
   return (
     <main id="dashboardPage">
@@ -104,8 +108,8 @@ export default function DashboardPage() {
                           <span className="dashboard__rdv-badge-relance">Relance</span>
                         )}
                       </span>
-                      {rendezVous.prospect?.telephone && (
-                        <span className="dashboard__rdv-tel">{rendezVous.prospect.telephone}</span>
+                      {(rendezVous.telephone_contact_snapshot || rendezVous.prospect?.telephone) && (
+                        <span className="dashboard__rdv-tel">{rendezVous.telephone_contact_snapshot || rendezVous.prospect?.telephone}</span>
                       )}
                       {rendezVous.motif && <span className="dashboard__rdv-motif">{rendezVous.motif}</span>}
                     </div>

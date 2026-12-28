@@ -3,7 +3,7 @@ import { FaTimes, FaCalendarAlt, FaClock, FaUser, FaPhone, FaEdit, FaTrash } fro
 import { format, parseISO } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import type { RendezVous } from '../../../utils/types/index.ts';
-import { formatProspectName, formatHeure, checkIsCommande, checkIsRelanceVente, checkIsRendezVousPris, checkIsRelance } from '../../../utils/scripts/index.ts';
+import { buildDashboardRappelUrl, formatProspectName, formatHeure, checkIsCommande, checkIsRelanceVente, checkIsRendezVousPris, checkIsRelance } from '../../../utils/scripts/index.ts';
 import { Button } from '../button/index.ts';
 import { useNavigation } from '../../../hooks/index.ts';
 import { RENDEZ_VOUS_KIND_COLORS } from '../../../utils/constants/index.ts';
@@ -46,12 +46,13 @@ export default function RendezVousDetailsModal({
 
   if (!isOpen || !rendezVous) return null;
 
+  const url = buildDashboardRappelUrl(rendezVous);
   const prospect = rendezVous.prospect;
 
   const handleMonterFiche = () => {
-    if (prospect) {
+    if (url) {
       onClose();
-      navigateTo(`/prospect/${prospect.id_prospect}?source=rappel&rdvId=${rendezVous.id_rendez_vous}`);
+      navigateTo(url);
     }
   };
   const isRelanceVente = checkIsRelanceVente(rendezVous.motif, rendezVous.appelsSource);
@@ -88,7 +89,7 @@ export default function RendezVousDetailsModal({
   const formattedTime = formatHeure(rendezVous.heure_rdv);
   const noteToDisplay = rendezVous.is_rappel_force
     ? rendezVous.notes
-    : rendezVous.derniere_note_closing;
+    : rendezVous.derniere_note_closing || rendezVous.notes;
 
   return (
     <div className="rdv-details-modal-overlay" onClick={onClose}>
@@ -96,7 +97,7 @@ export default function RendezVousDetailsModal({
         <div className="rdv-details-modal__header">
           <div className="rdv-details-modal__header-left">
             <h2>Détails du rendez-vous</h2>
-            {showMonterFiche && prospect && (
+            {showMonterFiche && url && (
               <Button
                 variant="primary"
                 size="small"
@@ -138,6 +139,9 @@ export default function RendezVousDetailsModal({
           </div>
 
           {/* Prospect */}
+          {rendezVous.id_dirigeant && <div className="rdv-details-modal__prospect-card">
+            <strong>{rendezVous.interlocuteur_nom}</strong> {rendezVous.telephone_contact_snapshot}
+          </div>}
           {prospect && (
             <div className="rdv-details-modal__section">
               <h3 className="rdv-details-modal__section-title">

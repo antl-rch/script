@@ -24,3 +24,4 @@ export { capitalizeAddress } from './addressFormatting.ts';
 export * from './prospectDeliveryAddress.ts';
 
 export * from './leadContactOrigin.ts';
+export * from './dirigeantNotes';

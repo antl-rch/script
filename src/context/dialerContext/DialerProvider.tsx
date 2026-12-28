@@ -7,7 +7,7 @@ import { UserContext } from '../userContext/UserContext';
 import { useContext } from 'react';
 import { loadAsteriskBrowserClient, dialerService, appelService, closingService, twilioService, telephonyService, rendezVousService, enregistrementService } from '../../API/services';
 import type { AsteriskBrowserClient } from '../../API/services';
-import type { Appel, AsteriskOutboundAuthorization, StatutDialer, RaisonPause, Prospect, ProspectAssigne, OrigineAppel, TelephonyConfiguration, TelephonyProvider } from '../../utils/types';
+import type { Appel, AsteriskOutboundAuthorization, StatutDialer, RaisonPause, FicheAssignee, OrigineAppel, TelephonyConfiguration, TelephonyProvider } from '../../utils/types';
 import { isProspectTestMode, shouldDisableLocalTwilio } from '../../utils/scripts/utils';
 import { formatPhoneE164, isMobilePhone } from '../../utils/scripts/formatters';
 import { pickDialerBootstrapCampaign, pickRuntimeCampaign, resolveManualCallOrigin } from '../../utils/scripts/runtimeCampaign';
@@ -94,7 +94,7 @@ export const DialerProvider = ({ children }: DialerProviderProps) => {
   const [isCallConnected, setIsCallConnected] = useState(false);
 
   const [incomingCall, setIncomingCall] = useState<IncomingCall | null>(null);
-  const [prochainProspect, setProchainProspect] = useState<(Prospect & ProspectAssigne) | null>(null);
+  const [prochainProspect, setProchainProspect] = useState<(FicheAssignee) | null>(null);
   const [currentCampagneId, setCurrentCampagneId] = useState<number | null>(null);
   const [currentAppelId, setCurrentAppelId] = useState<number | null>(null);
   const [currentAppelProspectId, setCurrentAppelProspectId] = useState<number | null>(null);
@@ -1298,16 +1298,20 @@ export const DialerProvider = ({ children }: DialerProviderProps) => {
       isCallActiveRef.current = true;
 
       // Créer l'appel en DB
-      if (campagneId && prospectId && !options?.skipCreateAppel) {
+      const director = !prospectId && prochainProspect?.source_prospection === 'dirigeant' ? prochainProspect : null;
+      if (campagneId && (prospectId || director) && !options?.skipCreateAppel) {
         setCurrentOrigineAppel('auto');
         currentOrigineAppelRef.current = 'auto';
         const appel = await appelService.createAppel({
-          id_prospect: prospectId,
+          ...(director ? {
+            id_prospection_dirigeant: director.id_prospection_dirigeant,
+            numero_telephone: formatPhoneE164(phoneNumber),
+          } : { id_prospect: prospectId }),
           id_campagne: campagneId,
           statut_appel: 'en_cours',
           origine_appel: 'auto',
           telephony_provider: telephonyProvider,
-          id_prospection: prochainProspect?.id_prospection ?? currentIdProspection ?? undefined,
+          id_prospection: director ? undefined : prochainProspect?.id_prospection ?? currentIdProspection ?? undefined,
         });
         updateCurrentAppelId(appel.id_appel, prospectId);
         setCurrentRendezVousSourceId(null);
@@ -1522,7 +1526,7 @@ export const DialerProvider = ({ children }: DialerProviderProps) => {
     console.log('❌ Appel rejeté');
   }, [incomingCall, telephonyProvider]);
 
-  const requestNextProspect = useCallback(async (options?: { showEmptyToast?: boolean }) => {
+  const requestNextProspect = useCallback(async (options?: { showEmptyToast?: boolean; reminder?: number; resume?: boolean }) => {
       if (isFetchingNextProspectRef.current || isCallActiveRef.current || prochainProspect) {
         return false;
       }
@@ -1533,8 +1537,8 @@ export const DialerProvider = ({ children }: DialerProviderProps) => {
 
       for (let i = 0; i < MAX_SKIPS; i++) {
         try {
-          const candidate = await dialerService.getNextProspect();
-          if (candidate.telephone && isMobilePhone(candidate.telephone) && !candidate.autoriser_mobile) {
+          const candidate = await dialerService.getNextProspect(options?.reminder, options?.resume);
+          if (!(candidate.source_prospection === 'dirigeant' && candidate.id_appel_a_qualifier) && candidate.telephone && isMobilePhone(candidate.telephone) && !candidate.autoriser_mobile) {
             console.warn(`[DIALER] Prospect #${candidate.id_prospect} skip (mobile ${candidate.telephone})`);
             if (candidate.id_prospection) {
               dialerService.markMobile(candidate.id_prospection).catch(() => {});
@@ -1543,7 +1547,12 @@ export const DialerProvider = ({ children }: DialerProviderProps) => {
           }
 
           setProchainProspect(candidate);
-          updateCurrentAppelId(null);
+          const pending = candidate.source_prospection === 'dirigeant' ? candidate.id_appel_a_qualifier : null;
+          updateCurrentAppelId(pending ?? null);
+          if (pending) {
+            setStatut('pause_apres_appel');
+            showToast('warning', 'Appel à qualifier. Aucun nouvel appel lancé.', 6000);
+          }
           setCurrentCampagneId(candidate.id_campagne_assignee ?? null);
           setCurrentIdProspection(candidate.id_prospection ?? null);
           setCurrentOrigineAppel(candidate.distribution_mode === 'rappel' ? 'rappel' : null);
@@ -1577,6 +1586,10 @@ export const DialerProvider = ({ children }: DialerProviderProps) => {
 
   // Changer de statut
   const changerStatut = useCallback(async (nouveauStatut: StatutDialer, raison?: RaisonPause) => {
+    if (prochainProspect?.source_prospection === 'dirigeant' && currentAppelIdRef.current) {
+      showToast('warning', 'Enregistrez le résultat de cet appel avant de changer de statut.', 5000);
+      return;
+    }
     // Guards
     if (nouveauStatut === 'disponible' && closingService.hasPending()) {
       console.warn('[DIALER] Impossible de passer disponible : closing en attente');
@@ -1600,6 +1613,7 @@ export const DialerProvider = ({ children }: DialerProviderProps) => {
       setStatut(result.statut);
       setRaisonPause(result.raison_pause ?? null);
       setDepuisLe(result.debut_statut ? new Date(result.debut_statut) : new Date());
+      if (prochainProspect?.source_prospection === 'dirigeant' && (prochainProspect.priorite_source || prochainProspect.est_rappel_force)) return;
       setProchainProspect(null);
 
       if (result.statut === 'disponible') {
@@ -1610,7 +1624,7 @@ export const DialerProvider = ({ children }: DialerProviderProps) => {
     } finally {
       setIsLoading(false);
     }
-  }, [requestNextProspect, showToast, sipConnected]);
+  }, [prochainProspect, requestNextProspect, showToast, sipConnected]);
 
   // Ouvrir un prospect manuellement
   const openProspectManual = useCallback(async (prospectId: number, origin: 'manuel' | 'rappel', prospectPhone?: string, rendezVousSourceId?: number) => {
@@ -1770,9 +1784,10 @@ export const DialerProvider = ({ children }: DialerProviderProps) => {
 
   // Clear prochain prospect
   const clearProchainProspect = useCallback(() => {
+    if (prochainProspect?.source_prospection === 'dirigeant') updateCurrentAppelId(null);
     setProchainProspect(null);
     isClosingRef.current = false;
-  }, []);
+  }, [prochainProspect, updateCurrentAppelId]);
 
   useEffect(() => {
     if (telephonyProvider !== 'twilio' || !currentAppelId || !hasActiveProviderCall) {
